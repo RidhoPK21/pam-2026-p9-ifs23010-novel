@@ -41,20 +41,29 @@ class _MotivationScreenState extends State<MotivationScreen> {
     final themeController = TextEditingController();
     final totalController = TextEditingController();
 
+    // Default total diisi 1 karena prompt kita meminta AI menceritakan 1 Pathway panjang
+    totalController.text = "1";
+
     showDialog(
       context: context,
-      barrierDismissible: false, // 🔥 biar gak bisa close saat loading
+      barrierDismissible: false, // Biar gak bisa close saat loading
       builder: (dialogContext) {
         return Consumer<MotivationProvider>(
           builder: (context, provider, _) {
             return AlertDialog(
+              backgroundColor: const Color(0xFF1E1E1E), // Background gelap dialog
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(4), // Tepi tajam LOTM
+                side: const BorderSide(color: Color(0xFFD4AF37), width: 1), // Border emas
               ),
-              title: Row(
+              title: const Row(
                 children: [
-                  Text("✨ "),
-                  Text("Generate Motivasi"),
+                  Icon(Icons.auto_fix_high, color: Color(0xFF8B0000)), // Icon crimson
+                  SizedBox(width: 8),
+                  Text(
+                    "Meracik Pathway",
+                    style: TextStyle(color: Color(0xFFD4AF37)), // Teks Emas
+                  ),
                 ],
               ),
               content: Column(
@@ -62,36 +71,55 @@ class _MotivationScreenState extends State<MotivationScreen> {
                 children: [
                   TextField(
                     controller: themeController,
+                    style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
-                      labelText: "Theme",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      labelText: "Tema Kekuatan (Domain)",
+                      labelStyle: const TextStyle(color: Colors.white60),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(4),
+                        borderSide: const BorderSide(color: Color(0xFF3A3A3A)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(4),
+                        borderSide: const BorderSide(color: Color(0xFFD4AF37)),
                       ),
                     ),
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: totalController,
                     keyboardType: TextInputType.number,
+                    style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
-                      labelText: "Total",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      labelText: "Jumlah",
+                      labelStyle: const TextStyle(color: Colors.white60),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(4),
+                        borderSide: const BorderSide(color: Color(0xFF3A3A3A)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(4),
+                        borderSide: const BorderSide(color: Color(0xFFD4AF37)),
                       ),
                     ),
                   ),
                 ],
               ),
               actions: [
-                // ❌ cancel hanya aktif kalau tidak loading
                 TextButton(
                   onPressed: provider.isGenerating
                       ? null
                       : () => Navigator.pop(dialogContext),
-                  child: Text("Cancel"),
+                  child: const Text("Batal", style: TextStyle(color: Colors.white54)),
                 ),
-
                 ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF8B0000), // Crimson
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
                   onPressed: provider.isGenerating
                       ? null
                       : () async {
@@ -101,10 +129,8 @@ class _MotivationScreenState extends State<MotivationScreen> {
                     );
                     Navigator.pop(dialogContext);
                   },
-
-                  // 🔥 LOADING DI BUTTON
                   child: provider.isGenerating
-                      ? Row(
+                      ? const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       SizedBox(
@@ -116,10 +142,10 @@ class _MotivationScreenState extends State<MotivationScreen> {
                         ),
                       ),
                       SizedBox(width: 10),
-                      Text("Generating..."),
+                      Text("Berdoa ke Deity..."),
                     ],
                   )
-                      : Text("Generate"),
+                      : const Text("Transcend"),
                 ),
               ],
             );
@@ -132,38 +158,43 @@ class _MotivationScreenState extends State<MotivationScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MotivationProvider>();
+    // Theme notifier tetap di-watch jika sewaktu-waktu ingin difungsikan,
+    // meski sekarang kita mengunci aplikasi di mode Dark LOTM.
     final theme = context.watch<ThemeNotifier>();
 
     return Scaffold(
+      backgroundColor: const Color(0xFF121212), // Latar belakang hitam pekat
       appBar: AppBar(
-        title: Text(
-          "Delcom Motivation",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.dark_mode),
-            onPressed: theme.toggleTheme,
+        title: const Text(
+          "Tome of Secrets",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFFD4AF37), // Emas Kuno
+            letterSpacing: 2,
           ),
-        ],
+        ),
+        backgroundColor: const Color(0xFF1E1E1E),
+        elevation: 4,
+        shadowColor: Colors.black,
+        centerTitle: true,
       ),
 
       floatingActionButton: FloatingActionButton.extended(
         onPressed: showGenerateDialog,
-        icon: Icon(Icons.auto_awesome),
-        label: Text("Generate"),
-        backgroundColor: Color(0xFF6366F1),
+        icon: const Icon(Icons.remove_red_eye),
+        label: const Text("Ramal Pathway"),
+        backgroundColor: const Color(0xFF8B0000), // Crimson
         foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)), // Bentuk kotak klasik
       ),
 
       body: Stack(
         children: [
           Padding(
-            padding: EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 8),
             child: ListView.builder(
               controller: _scrollController,
-              padding: EdgeInsets.only(bottom: 120),
+              padding: const EdgeInsets.only(bottom: 120),
               itemCount: provider.motivations.length + 1,
               itemBuilder: (context, index) {
                 if (index < provider.motivations.length) {
@@ -171,59 +202,61 @@ class _MotivationScreenState extends State<MotivationScreen> {
                   final number = index + 1;
 
                   return Container(
-                    margin:
-                    EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    padding: EdgeInsets.all(18),
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      gradient: LinearGradient(
-                        colors: [
-                          Color(0xFF6366F1),
-                          Color(0xFF8B5CF6),
-                        ],
-                      ),
+                      color: const Color(0xFF1E1E1E), // Background kartu gelap
+                      borderRadius: BorderRadius.circular(4), // Ujung agak tajam layaknya buku kuno
+                      border: Border.all(color: const Color(0xFF3A3A3A), width: 1),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 12,
-                          offset: Offset(0, 6),
+                          color: Colors.black.withOpacity(0.5),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
                         )
                       ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
-                        // 🔥 HEADER
+                        // 🔥 HEADER KARTU
                         Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              "#$number",
-                              style: TextStyle(
-                                color: Colors.white70,
+                              "Pathway #$number",
+                              style: const TextStyle(
+                                color: Color(0xFFD4AF37), // Emas
                                 fontWeight: FontWeight.bold,
+                                letterSpacing: 2,
                               ),
                             ),
-                            Text(
-                              formatDate(item.createdAt),
-                              style: TextStyle(
-                                color: Colors.white60,
-                                fontSize: 11,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  formatDate(item.createdAt),
+                                  style: const TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.menu_book, color: Color(0xFF8B0000), size: 18),
+                              ],
                             ),
                           ],
                         ),
 
-                        SizedBox(height: 12),
+                        const Divider(color: Color(0xFF3A3A3A), height: 24, thickness: 1),
 
+                        // 🔥 DESKRIPSI PATHWAY (Hasil Generate)
                         Text(
                           item.text,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            height: 1.5,
+                          style: const TextStyle(
+                            color: Colors.white70, // Off-white
+                            fontSize: 15,
+                            height: 1.6, // Spasi baris agar mudah dibaca layaknya novel
+                            fontStyle: FontStyle.italic,
                           ),
                         ),
                       ],
@@ -231,17 +264,17 @@ class _MotivationScreenState extends State<MotivationScreen> {
                   );
                 } else {
                   return provider.isLoading
-                      ? Padding(
+                      ? const Padding(
                     padding: EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        CircularProgressIndicator(),
+                        CircularProgressIndicator(color: Color(0xFFD4AF37)),
                         SizedBox(height: 8),
-                        Text("Loading..."),
+                        Text("Menembus kabut...", style: TextStyle(color: Colors.white54)),
                       ],
                     ),
                   )
-                      : SizedBox();
+                      : const SizedBox();
                 }
               },
             ),
@@ -250,9 +283,23 @@ class _MotivationScreenState extends State<MotivationScreen> {
           // 🔥 OVERLAY LOADING GENERATE
           if (provider.isGenerating)
             Container(
-              color: Colors.black.withValues(alpha: 0.3),
-              child: Center(
-                child: CircularProgressIndicator(),
+              color: Colors.black.withOpacity(0.6), // Dimming lebih pekat
+              child: const Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(color: Color(0xFF8B0000)), // Crimson loading
+                    SizedBox(height: 16),
+                    Text(
+                      "Menerima wahyu dari Cosmos...",
+                      style: TextStyle(
+                        color: Color(0xFFD4AF37),
+                        fontStyle: FontStyle.italic,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
